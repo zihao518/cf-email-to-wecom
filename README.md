@@ -1,10 +1,39 @@
 # Cloudflare Worker：域名邮件 → 企业微信群机器人（纯 Dashboard 部署）
 
-单文件 `worker.js`，**零依赖、不用 npm**，直接粘贴到 Cloudflare 控制台的代码编辑器就能跑。变量在控制台里加，其中 `WECOM_WEBHOOK_URL` 是必填项。
+把域名邮箱收到的邮件，几秒内推送到企业微信群。
+
+单文件 `worker.js`、**零依赖、不用 npm**——粘贴到 Cloudflare 控制台的代码编辑器就能跑，不需要服务器，也不需要自建 SMTP 服务。收信后默认只发正文，不带发件人/主题/时间/附件那几行。变量在控制台里加，其中 `WECOM_WEBHOOK_URL` 是必填项。
+
+群里收到的是这样：
+
+```
+你好，正文第一行。
+第二行：订单号 A123456。
+```
+
+## 特性
+
+- **零依赖单文件**：不用 npm、不用 wrangler，控制台粘贴即部署
+- **完整 MIME 解析**：多级 multipart、base64、quoted-printable、`message/rfc822`
+- **中文不再乱码**：RFC2047 主题解码（B/Q 编码 + 折行合并），GBK/GB2312/Big5 正文按 charset 解码
+- **HTML 邮件兜底**：去 style/script、`<br>` 转换行、解 `&nbsp;` `&#33;` 等实体
+- **按字节分片**：text 单条 2048B 硬上限下，正文分片顶到 2015B（≈671 汉字），超长自动续发「（续 2/4）」
+- **默认只发正文**：不带发件人/主题/时间/附件，一个开关可恢复卡片头
+- **失败不静默**：推送失败会往群里发一条带原因的错误提示
+- **可选留档**：`FORWARD_TO` 把原邮件同时转发到指定邮箱
+- **可过滤**：`FILTER_FROM` 只转发指定发件人域名的邮件
+- **自带测试**：34 项本地自测覆盖 GBK/QP、嵌套 multipart、HTML 转文本、字节上限、无换行硬切
+
+## 适用场景
+
+- 域名邮箱（`notice@yourdomain.com`）收到就进群，不用一直挂着邮箱客户端
+- 服务器告警、监控通知、账单/发票通知的群内聚合
+- 团队公共邮箱的值班提醒
+- 个人自建域名邮箱的「微信推送」通道
 
 ---
 
-## 一、和 zuishifu/youjian 的关系
+## 关于参考项目 zuishifu/youjian
 
 参考了它的思路（Email Worker 收信 → 清洗 → 推企业微信），但把它的解析层整个重写了，因为它那几个坑在真实邮件里几乎必踩：
 
@@ -22,7 +51,7 @@
 
 ---
 
-## 二、部署（全程点鼠标，不装任何工具）
+## 部署（全程点鼠标，不装任何工具）
 
 ### 第 1 步：拿企业微信群机器人 Webhook
 
@@ -83,7 +112,7 @@ Email Routing → **Routes**（路由）标签：
 
 ---
 
-## 三、验证
+## 验证
 
 1. 浏览器打开 `https://email-to-wecom.<你的子域>.workers.dev`，返回 `email-to-wecom worker is running ✅` → Worker 活着。
 2. 用 QQ / 163 / Gmail 发一封邮件到 `notice@你的域名`，几秒内企业微信群应收到（默认只发正文）：
@@ -116,7 +145,7 @@ Email Routing → **Routes**（路由）标签：
 
 ---
 
-## 四、常见问题
+## 常见问题
 
 **发信后完全没动静**
 按顺序查：域名 MX 是否生效（`nslookup -type=mx 你的域名` 应看到 `mx.cloudflare.net`）→ Routes 里 catch-all/custom 是否**已启用**且指向本 Worker → Worker Logs 里有没有请求进来。
@@ -144,7 +173,7 @@ Webhook key 错，或机器人已被踢出群。重新复制。
 
 ---
 
-## 五、可选扩展
+## 可选扩展
 
 **① AI 摘要（参考项目的玩法，需要 Workers AI）**
 Worker → Settings → **Bindings / 集成** → 添加 **Workers AI** 绑定，变量名 `AI`，然后在 `email()` 里 `console.log` 那一行之前插入：
@@ -169,10 +198,10 @@ if (env.AI) {
 
 ---
 
-## 六、文件说明
+## 文件说明
 
 | 文件 | 作用 |
 |---|---|
 | `worker.js` | **唯一需要部署的东西**，粘贴到控制台即可 |
-| `test/parse.test.mjs` | 本地自测（`node test/parse.test.mjs`），33 项检查：多级 multipart、GBK/QP、base64、RFC2047 折行主题、HTML 转文本、只发正文 / 带头信息两种输出、字节上限分片 |
+| `test/parse.test.mjs` | 本地自测（`node test/parse.test.mjs`），34 项检查：多级 multipart、GBK/QP、base64、RFC2047 折行主题、HTML 转文本、只发正文 / 带头信息两种输出、字节上限分片、无换行硬切 |
 | `test/sample.eml` | 测试用原始邮件样本 |
