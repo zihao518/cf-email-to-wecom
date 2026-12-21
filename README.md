@@ -206,3 +206,12 @@ if (env.AI) {
 | `worker.js` | **唯一需要部署的东西**，粘贴到控制台即可 |
 | `test/parse.test.mjs` | 本地自测（`node test/parse.test.mjs`），34 项检查：多级 multipart、GBK/QP、base64、RFC2047 折行主题、HTML 转文本、只发正文 / 带头信息两种输出、字节上限分片、无换行硬切 |
 | `test/sample.eml` | 测试用原始邮件样本 |
+
+---
+
+## 许可
+
+[MIT License](LICENSE) © 2026 zihao518
+
+欢迎提 Issue / PR，也欢迎直接 Fork 改成自己的推送渠道（Telegram、钉钉、飞书都只要换 `sendWecom` 那一段）。
+
