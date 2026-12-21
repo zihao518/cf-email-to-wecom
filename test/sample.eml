@@ -1,0 +1,29 @@
+From: =?UTF-8?B?5byg5LiJ?= <zhangsan@example.com>
+To: notice@mydomain.com
+Subject: =?UTF-8?B?5rWL6K+V6YKu5Lu25Li76aKY?=
+Date: Mon, 21 Dec 2026 10:00:00 +0800
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="OUT"
+
+--OUT
+Content-Type: multipart/alternative; boundary="IN"
+
+--IN
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: base64
+
+5L2g5aW977yM6L+Z5piv5LiA5bCB55So5LqO5rWL6K+V55qE6YKu5Lu25q2j5paH44CC
+56ys5LqM6KGM77ya6K6i5Y2V5Y+3IEExMjM0NTbjgII=
+--IN
+Content-Type: text/html; charset="UTF-8"
+
+<p>HTML 版本，不应被采用</p>
+--IN--
+
+--OUT
+Content-Type: application/pdf; name="invoice.pdf"
+Content-Disposition: attachment; filename="invoice.pdf"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQgZmFrZQ==
+--OUT--
