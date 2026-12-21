@@ -10,6 +10,7 @@
 你好，正文第一行。
 第二行：订单号 A123456。
 ```
+注：如果要保留「发件人/主题/时间/附件」卡片头，只需worker.js第31行：const SHOW_MAIL_HEADER = false中将false改成true。
 
 ## 特性
 
